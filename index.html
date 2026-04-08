@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Surprise...</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; 
+            min-height: 100dvh; 
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; 
+            color: white;
+            touch-action: none; 
+        }
+       
+        #countdown-screen {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+        }
+
+        #count-text {
+            font-size: clamp(5em, 25vmin, 12em); 
+            font-weight: bold;
+            color: #ff4b82;
+            text-shadow: 0 0 20px rgba(255, 75, 130, 0.8);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        /* boom cyberdv'll */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none; 
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px; 
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            position: relative; 
+            z-index: 10;
+            display: none; 
+            opacity: 0; 
+            transition: opacity 1s ease;
+        }
+
+        .container h1 {
+            color: #ff4b82;
+            font-size: clamp(2em, 6vw, 2.8em);
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .container p {
+            color: #333;
+            font-size: clamp(1.05em, 3vw, 1.2em); 
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .heart {
+            color: #ff4b82;
+            font-size: clamp(50px, 10vw, 70px);
+            display: inline-block;
+            margin-top: 10px;
+            animation: heartbeat 1.5s infinite; 
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        /* chillyshot'sproduction */
+        .poem-btn {
+            background-color: #ff4b82;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: clamp(1em, 3vw, 1.1em);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            transition: background-color 0.2s, transform 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 75, 130, 0.3);
+        }
+
+        .poem-btn:hover {
+            background-color: #ff2a6d;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 100; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(22, 33, 62, 0.85); /* chilly shot's production */
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10vh auto; 
+            padding: 40px 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.4s ease;
+        }
+
+        /* cyberdv'll + csp */
+        .modal.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            color: #aaa;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #ff4b82;
+        }
+
+        .poem-text {
+            color: #444;
+            font-size: clamp(1em, 3.5vw, 1.15em);
+            line-height: 1.8;
+            font-style: italic;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="countdown-screen">
+        <div id="count-text">3</div>
+    </div>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="container" id="birthdayCard">
+        <h1>Happy Birthday Bubbly! 🎉</h1>
+        <p>To the most amazing girlfriend in the world. I hope your special day is as beautiful, bright, and wonderful as you are to me every single day.</p>
+        
+        <button class="poem-btn" id="openPoemBtn">For Mpabi (Poem) 💌</button>
+        <br>
+        <div class="heart">❤️</div>
+    </div>
+
+    <div id="poemModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <div class="heart" style="font-size: 40px; margin-top: 0; animation: none;">💖</div>
+            <div class="poem-text">
+                Shall I compare thee to a summer’s day?
+                <div></div>
+Thou art more lovely and more temperate:
+<div></div>
+Rough winds do shake the darling buds of May,
+<div></div>
+And summer’s lease hath all too short a date...
+<div></div>
+​But thy eternal summer shall not fade,
+<div></div>
+Nor lose possession of that fair thou ow’st;
+<div></div>
+Nor shall death brag thou wander’st in his shade,
+<div></div>
+When in eternal lines to time thou grow’st:
+<div></div>
+​So long as men can breathe or eyes can see,
+<div></div>
+So long lives this, and this gives life to thee.
+<div></div>
+<strong>BY: Shakespeare => <i>Sonnet 18</i> </strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('poemModal');
+        const openBtn = document.getElementById('openPoemBtn');
+        const closeBtn = document.getElementById('closeModal');
+
+        openBtn.onclick = function() {
+            modal.style.display = "block";
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+
+        closeBtn.onclick = function() {
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = "none";
+            }, 400); 
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.style.display = "none";
+                }, 400);
+            }
+        }
+
+        // csp 
+        let count = 3;
+        const countText = document.getElementById('count-text');
+        const countdownScreen = document.getElementById('countdown-screen');
+        const card = document.getElementById('birthdayCard');
+
+        const timer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                countText.innerText = count;
+            } else if (count === 0) {
+                countText.innerText = "!!!";
+                countText.style.animation = "none";
+                countText.style.transform = "scale(1.2)";
+                countText.style.opacity = "1";
+            } else {
+                clearInterval(timer);
+                countdownScreen.style.display = 'none';
+                startReveal();
+            }
+        }, 1000);
+
+        function startReveal() {
+            card.style.display = 'block';
+            setTimeout(() => {
+                card.style.opacity = '1';
+            }, 50);
+            startFireworks();
+        }
+
+        // cyberd'vil
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let particles = [];
+        const colors = ['#ff4b82', '#ff9a9e', '#fecfef', '#ffffff', '#ffd700'];
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * (canvas.width < 500 ? 4 : 6) + 2; 
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.friction = 0.96;
+                this.gravity = 0.04;
+            }
+
+            update() {
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= 0.015; 
+            }
+
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function createFirework() {
+            const margin = 40;
+            const x = margin + Math.random() * (canvas.width - margin * 2);
+            const y = margin + Math.random() * (canvas.height * 0.4); 
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = canvas.width < 500 ? 35 : 60; 
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animateFireworks() {
+            requestAnimationFrame(animateFireworks);
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.2)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (Math.random() < 0.06) {
+                createFirework();
+            }
+
+            particles.forEach((particle, index) => {
+                if (particle.alpha <= 0) {
+                    particles.splice(index, 1);
+                } else {
+                    particle.update();
+                    particle.draw();
+                }
+            });
+        }
+
+        function startFireworks() {
+            createFirework();
+            setTimeout(createFirework, 300);
+            setTimeout(createFirework, 600);
+            animateFireworks();
+        }
+    </script>
+
+</body>
+</html>
